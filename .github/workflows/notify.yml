@@ -2,8 +2,8 @@ name: Daily Content Automation Demo
 
 on:
   schedule:
-    # 11:35 AM IST = 06:05 UTC
-    - cron: '5 6 * * *'
+    # 12:52 PM IST = 07:22 UTC
+    - cron: '22 7 * * *'
   workflow_dispatch:
 
 permissions:
@@ -59,7 +59,7 @@ jobs:
           chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
           if token and chat_id:
               text = (
-                  f"🚀 GitHub Actions Automation Triggered!\n"
+                  f"👋 Hi! Ippo ungaludaiya GitHub Actions automation correct-a work aaguthu! 🚀\n\n"
                   f"📌 Run: #{total}\n"
                   f"⚡ Trigger: {trigger}\n"
                   f"🕒 Time: {time_ist_str}\n"
