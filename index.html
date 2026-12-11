@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Actions Content Automation Demo</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #232d45;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+    .container { max-width: 760px; width: 100%; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+    }
+    .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .value { font-size: 1.15rem; font-weight: 600; margin-top: 0.4rem; color: var(--accent); word-break: break-word; }
+    .history-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.85rem; }
+    ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    li {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .tag {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+    footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>GitHub Actions Automation Demo</h1>
+      <span class="badge"><span class="dot"></span> Cloud Cron Active</span>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="label">Scheduled Time (IST)</div>
+        <div class="value" id="schedule">11:35 AM IST Daily</div>
+      </div>
+      <div class="card">
+        <div class="label">Last Run (IST)</div>
+        <div class="value" id="last-run">Loading...</div>
+      </div>
+      <div class="card">
+        <div class="label">Total Runs</div>
+        <div class="value" id="total-runs">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="history-title">Automation Execution Log</div>
+      <ul id="history-list">
+        <li>Waiting for first GitHub Actions run...</li>
+      </ul>
+    </div>
+
+    <footer>
+      Auto-refreshes every 30 seconds · Powered by GitHub Actions &amp; Telegram Bot API
+    </footer>
+  </div>
+
+  <script>
+    async function loadStatus() {
+      try {
+        const res = await fetch("status.json?t=" + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById("last-run").textContent = data.last_run_ist || "Not run yet";
+        document.getElementById("total-runs").textContent = data.total_runs ?? 0;
+
+        const list = document.getElementById("history-list");
+        if (Array.isArray(data.history) && data.history.length > 0) {
+          list.innerHTML = data.history
+            .map(item => `
+              <li>
+                <span>${item.message || "Telegram notification sent"}</span>
+                <span>
+                  <span class="tag">${item.trigger || "cron"}</span>
+                  <span style="color:#94a3b8;margin-left:8px;">${item.time_ist}</span>
+                </span>
+              </li>
+            `)
+            .join("");
+        }
+      } catch (err) {
+        console.error("Failed to load status.json", err);
+      }
+    }
+    loadStatus();
+    setInterval(loadStatus, 30000);
+  </script>
+</body>
+</html>
