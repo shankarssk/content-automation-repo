@@ -2,8 +2,8 @@ name: Daily Content Automation Demo
 
 on:
   schedule:
-    # 12:52 PM IST = 07:22 UTC
-    - cron: '22 7 * * *'
+    # 5:03 PM IST = 11:33 UTC
+    - cron: '33 11 * * *'
   workflow_dispatch:
 
 permissions:
