@@ -4,6 +4,8 @@ on:
   schedule:
     # 5:03 PM IST = 11:33 UTC
     - cron: '33 11 * * *'
+    # One-time test window: 11:55 AM IST on 2026-12-14 (date-gated below)
+    - cron: '25 6 14 12 *'
   workflow_dispatch:
 
 permissions:
@@ -33,9 +35,11 @@ jobs:
           time_utc_str = now_utc.strftime("%Y-%m-%d %H:%M:%S UTC")
           trigger = os.environ.get("TRIGGER_EVENT", "unknown")
 
-          # Ignore unexpectedly early scheduled invocations; keep manual runs available anytime.
-          if trigger == "schedule" and (now_ist.hour < 17 or (now_ist.hour == 17 and now_ist.minute < 3)):
-              print(f"Skipping early scheduled run at {time_ist_str}; expected 5:03 PM IST or later.")
+          # One-time test: allow only 11:55 AM IST on 2026-12-14.
+          is_test_window = (now_ist.strftime("%Y-%m-%d %H:%M") == "2026-12-14 11:55")
+          is_regular_window = (now_ist.hour > 17 or (now_ist.hour == 17 and now_ist.minute >= 3))
+          if trigger == "schedule" and not (is_test_window or is_regular_window):
+              print(f"Skipping scheduled run outside the allowed test/regular window: {time_ist_str}")
               raise SystemExit(0)
 
           with open("status.json", "r", encoding="utf-8") as f:
