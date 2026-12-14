@@ -33,6 +33,11 @@ jobs:
           time_utc_str = now_utc.strftime("%Y-%m-%d %H:%M:%S UTC")
           trigger = os.environ.get("TRIGGER_EVENT", "unknown")
 
+          # Ignore unexpectedly early scheduled invocations; keep manual runs available anytime.
+          if trigger == "schedule" and (now_ist.hour < 17 or (now_ist.hour == 17 and now_ist.minute < 3)):
+              print(f"Skipping early scheduled run at {time_ist_str}; expected 5:03 PM IST or later.")
+              raise SystemExit(0)
+
           with open("status.json", "r", encoding="utf-8") as f:
               data = json.load(f)
 
